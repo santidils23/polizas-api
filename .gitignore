@@ -1,0 +1,7 @@
+target/
+.idea/
+*.log
+app.log
+app.err.log
+.DS_Store
+*.class

@@ -1,0 +1,424 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Santiago Ardila - Prueba Tecnica</title>
+<style>
+@page { margin: 22mm 18mm; }
+body { font-family: Arial, sans-serif; color: #1f2933; line-height: 1.45; font-size: 11pt; }
+h1 { font-size: 22pt; border-bottom: 2px solid #1f2933; padding-bottom: 8px; }
+h2 { font-size: 16pt; margin-top: 26px; color: #0f4c81; }
+h3 { font-size: 13pt; margin-top: 18px; }
+h4 { font-size: 11.5pt; margin-top: 14px; }
+pre { background: #f4f6f8; padding: 10px; white-space: pre-wrap; border: 1px solid #d9e2ec; }
+code { font-family: Consolas, monospace; font-size: 9.5pt; }
+li { margin-bottom: 4px; }
+p { margin: 7px 0; }
+</style>
+</head>
+<body>
+<h1>Santiago Ardila - Prueba Tecnica Desarrollador TI</h1>
+<p><strong>Proceso:</strong> Desarrollador TI - Seguros Bolivar</p>
+<p><strong>Candidato:</strong> Santiago Ardila</p>
+<p><strong>Entrega:</strong> Documento unico con respuestas escritas y referencia al repositorio del modulo practico.</p>
+<h2>Link de GitHub - Modulo 2</h2>
+<p>PENDIENTE_REEMPLAZAR_CON_LINK_DE_GITHUB</p>
+<p>Nota: el correo solicita que la prueba practica sea enviada mediante link de GitHub, no por Drive ni carpetas con codigo. El proyecto local generado se encuentra en `polizas-api` y debe subirse a GitHub antes del envio final.</p>
+<h1>Respuestas - Prueba Desarrollador TI/Senior</h1>
+<h2>Modulo 1 - Diseno de Sistema</h2>
+<h3>1. Arquitectura de alto nivel</h3>
+<p>Propondria una arquitectura orientada a servicios, con separacion clara entre la API publica, la logica de negocio, la persistencia, la mensajeria de eventos y la integracion con el CORE legado.</p>
+<p>Componentes principales:</p>
+<ul>
+<li>API Gateway: punto unico de entrada para clientes web/mobile, autenticacion, rate limiting, versionamiento y trazabilidad.</li>
+<li>Servicio de Polizas: administra creacion, consulta, modificacion, cancelacion y renovacion de polizas individuales y colectivas.</li>
+<li>Servicio de Riesgos: administra los riesgos asociados a las polizas, especialmente en polizas colectivas.</li>
+<li>Servicio de Notificaciones: envia correos/SMS ante eventos de creacion, renovacion, cancelacion o cambios relevantes.</li>
+<li>Adapter de integracion con CORE: encapsula la comunicacion con la capa media en WebLogic y desacopla el dominio del sistema legado.</li>
+<li>Base de datos transaccional: almacena polizas, riesgos, participantes, renovaciones, auditoria y estados.</li>
+<li>Broker de eventos: publica eventos de dominio para notificaciones, auditoria e integraciones asincronas.</li>
+<li>Observabilidad: logs centralizados, metricas, trazas distribuidas y alertas.</li>
+</ul>
+<p>Flujo general:</p>
+<ol>
+<li>El cliente consume la API a traves del API Gateway.</li>
+<li>El Gateway enruta al Servicio de Polizas o Riesgos.</li>
+<li>El servicio valida reglas de negocio y persiste los cambios.</li>
+<li>Si hay cambio de estado, invoca el Adapter CORE para sincronizar el sistema legado.</li>
+<li>Se publica un evento de dominio.</li>
+<li>El Servicio de Notificaciones consume el evento y envia correo/SMS.</li>
+</ol>
+<h3>2. Patrones de arquitectura</h3>
+<h4>Arquitectura hexagonal</h4>
+<p>Permite aislar el dominio de polizas y riesgos de detalles externos como base de datos, WebLogic, correo, SMS o frameworks. El dominio queda expresado mediante casos de uso, puertos y adaptadores. Esto facilita pruebas unitarias, reduce acoplamiento con el CORE legado y permite cambiar mecanismos externos sin reescribir reglas de negocio.</p>
+<h4>Event-driven architecture</h4>
+<p>Es conveniente porque la creacion, renovacion y cancelacion de polizas disparan efectos secundarios como notificaciones, auditoria y sincronizacion. Usar eventos permite desacoplar esos procesos, mejorar resiliencia y evitar que una falla en correo/SMS afecte la operacion principal.</p>
+<h4>API Gateway</h4>
+<p>Centraliza autenticacion, autorizacion, rate limiting, versionamiento, logs de entrada, correlacion de requests y enrutamiento. Tambien evita exponer directamente los servicios internos y simplifica la evolucion de APIs.</p>
+<h3>3. Modelo de datos principal</h3>
+<p>Entidades principales:</p>
+<ul>
+<li>Poliza:</li>
+</ul>
+<p>  - id</p>
+<p>  - numeroPoliza</p>
+<p>  - tipo: INDIVIDUAL o COLECTIVA</p>
+<p>  - estado: ACTIVA, RENOVADA, CANCELADA, VENCIDA</p>
+<p>  - fechaInicioVigencia</p>
+<p>  - fechaFinVigencia</p>
+<p>  - canonMensual</p>
+<p>  - prima</p>
+<p>  - tomadorId</p>
+<p>  - aseguradoId</p>
+<p>  - beneficiarioId</p>
+<p>  - fechaCreacion</p>
+<p>  - fechaActualizacion</p>
+<ul>
+<li>Riesgo:</li>
+</ul>
+<p>  - id</p>
+<p>  - polizaId</p>
+<p>  - descripcion</p>
+<p>  - direccionInmueble</p>
+<p>  - arrendatarioId</p>
+<p>  - arrendadorId</p>
+<p>  - canonMensual</p>
+<p>  - estado: ACTIVO o CANCELADO</p>
+<p>  - fechaInicio</p>
+<p>  - fechaFin</p>
+<ul>
+<li>Persona/Tercero:</li>
+</ul>
+<p>  - id</p>
+<p>  - tipoDocumento</p>
+<p>  - numeroDocumento</p>
+<p>  - nombre</p>
+<p>  - email</p>
+<p>  - telefono</p>
+<p>  - rol: TOMADOR, ASEGURADO, BENEFICIARIO, ARRENDADOR, ARRENDATARIO</p>
+<ul>
+<li>Renovacion:</li>
+</ul>
+<p>  - id</p>
+<p>  - polizaId</p>
+<p>  - fechaRenovacion</p>
+<p>  - ipcAplicado</p>
+<p>  - canonAnterior</p>
+<p>  - canonNuevo</p>
+<p>  - primaAnterior</p>
+<p>  - primaNueva</p>
+<p>  - estado</p>
+<ul>
+<li>EventoAuditoria:</li>
+</ul>
+<p>  - id</p>
+<p>  - entidad</p>
+<p>  - entidadId</p>
+<p>  - tipoEvento</p>
+<p>  - payload</p>
+<p>  - fecha</p>
+<p>  - usuario</p>
+<p>  - correlationId</p>
+<p>Reglas importantes:</p>
+<ul>
+<li>Una poliza individual solo puede tener un riesgo.</li>
+<li>Una poliza colectiva puede tener uno o muchos riesgos.</li>
+<li>Al cancelar una poliza se cancelan sus riesgos.</li>
+<li>Una poliza cancelada no puede renovarse.</li>
+<li>La prima se calcula con base en canon mensual y meses de vigencia, aplicando IPC en renovacion.</li>
+</ul>
+<h3>4. Escalabilidad, observabilidad, tolerancia a fallos y versionamiento</h3>
+<p>Escalabilidad:</p>
+<ul>
+<li>Servicios stateless para escalar horizontalmente.</li>
+<li>Base de datos con indices por tipo, estado, numero de poliza y fechas de vigencia.</li>
+<li>Paginacion en consultas.</li>
+<li>Broker de eventos para procesos asincronos.</li>
+<li>Cache para datos de referencia como IPC, parametros y catalogos.</li>
+<li>Separacion entre comandos transaccionales y consultas de alto volumen si el crecimiento lo exige.</li>
+</ul>
+<p>Logs y observabilidad:</p>
+<ul>
+<li>Logs estructurados en JSON.</li>
+<li>CorrelationId por request desde el API Gateway.</li>
+<li>Trazas distribuidas entre Gateway, servicios y Adapter CORE.</li>
+<li>Metricas de latencia, errores, throughput, reintentos, timeouts y operaciones por estado.</li>
+<li>Dashboards y alertas para errores 5xx, latencia alta, fallas del CORE y colas acumuladas.</li>
+</ul>
+<p>Tolerancia a fallos:</p>
+<ul>
+<li>Timeouts y circuit breaker para WebLogic/CORE.</li>
+<li>Reintentos con backoff exponencial en operaciones idempotentes.</li>
+<li>Cola de eventos y dead-letter queue.</li>
+<li>Idempotencia en renovaciones y cancelaciones para evitar duplicados.</li>
+<li>Degradacion controlada: si falla notificacion, no bloquear la operacion principal.</li>
+<li>Auditoria de intentos de integracion con CORE.</li>
+</ul>
+<p>Versionamiento de APIs:</p>
+<ul>
+<li>Versionar rutas: `/api/v1/polizas`.</li>
+<li>Mantener compatibilidad hacia atras.</li>
+<li>Usar contratos OpenAPI.</li>
+<li>Deprecar versiones con fechas claras.</li>
+<li>Pruebas de contrato para clientes internos y externos.</li>
+</ul>
+<h3>5. Diagrama simple</h3>
+<pre><code>Cliente Web/Mobile
+       |
+       v
+ API Gateway
+       |
+       +--------------------+
+       |                    |
+       v                    v
+Servicio Polizas      Servicio Riesgos
+       |                    |
+       +---------+----------+
+                 |
+                 v
+        Base de Datos Transaccional
+                 |
+                 v
+          Eventos de Dominio
+                 |
+       +---------+----------+
+       |                    |
+       v                    v
+Servicio Notificaciones   Auditoria/Observabilidad
+
+Servicio Polizas/Riesgos
+       |
+       v
+Adapter Integracion CORE
+       |
+       v
+Capa Media WebLogic
+       |
+       v
+CORE Seguros Legado</code></pre>
+<h2>Modulo 2 - Prueba Tecnica Practica</h2>
+<h3>Enfoque de implementacion</h3>
+<p>Usaria Spring Boot con capas `controller`, `service` y `repository`, manteniendo las reglas de negocio en la capa de servicio.</p>
+<p>Estructura propuesta:</p>
+<pre><code>src/main/java/com/example/polizas
+  controller/
+    PolizaController.java
+    RiesgoController.java
+    CoreMockController.java
+  service/
+    PolizaService.java
+    RiesgoService.java
+    CoreClientService.java
+  repository/
+    PolizaRepository.java
+    RiesgoRepository.java
+  entity/
+    Poliza.java
+    Riesgo.java
+  dto/
+    CrearRiesgoRequest.java
+    CoreEventoRequest.java
+  config/
+    ApiKeyFilter.java
+  enums/
+    TipoPoliza.java
+    EstadoPoliza.java
+    EstadoRiesgo.java</code></pre>
+<p>Endpoints:</p>
+<ul>
+<li>`GET /polizas?tipo=COLECTIVA&amp;estado=ACTIVA`</li>
+<li>`GET /polizas/{id}/riesgos`</li>
+<li>`POST /polizas/{id}/renovar`</li>
+<li>`POST /polizas/{id}/cancelar`</li>
+<li>`POST /polizas/{id}/riesgos`</li>
+<li>`POST /riesgos/{id}/cancelar`</li>
+<li>`POST /core-mock/evento`</li>
+</ul>
+<p>Reglas:</p>
+<ul>
+<li>Si la poliza es individual, no se permite agregar mas de un riesgo.</li>
+<li>Si la poliza esta cancelada, no se puede renovar.</li>
+<li>Al cancelar una poliza, todos sus riesgos pasan a CANCELADO.</li>
+<li>Solo las polizas colectivas pueden recibir riesgos desde `POST /polizas/{id}/riesgos`.</li>
+<li>Todas las operaciones que modifican estado llaman al mock del CORE y dejan log.</li>
+<li>Todas las peticiones exigen header `x-api-key: 123456`.</li>
+</ul>
+<p>Ejemplo de logica de renovacion:</p>
+<pre><code>public Poliza renovar(Long id, BigDecimal ipc) {
+    Poliza poliza = buscarPoliza(id);
+
+    if (poliza.getEstado() == EstadoPoliza.CANCELADA) {
+        throw new BusinessException(&quot;No se puede renovar una poliza cancelada&quot;);
+    }
+
+    BigDecimal factor = BigDecimal.ONE.add(ipc.divide(BigDecimal.valueOf(100)));
+    poliza.setCanonMensual(poliza.getCanonMensual().multiply(factor));
+    poliza.setPrima(poliza.getPrima().multiply(factor));
+    poliza.setEstado(EstadoPoliza.RENOVADA);
+
+    Poliza guardada = polizaRepository.save(poliza);
+    coreClientService.enviarEvento(&quot;ACTUALIZACION&quot;, guardada.getId());
+    return guardada;
+}</code></pre>
+<p>Ejemplo de cancelacion:</p>
+<pre><code>public Poliza cancelar(Long id) {
+    Poliza poliza = buscarPoliza(id);
+    poliza.setEstado(EstadoPoliza.CANCELADA);
+
+    List&lt;Riesgo&gt; riesgos = riesgoRepository.findByPolizaId(id);
+    riesgos.forEach(riesgo -&gt; riesgo.setEstado(EstadoRiesgo.CANCELADO));
+    riesgoRepository.saveAll(riesgos);
+
+    Poliza guardada = polizaRepository.save(poliza);
+    coreClientService.enviarEvento(&quot;ACTUALIZACION&quot;, guardada.getId());
+    return guardada;
+}</code></pre>
+<h2>Modulo 3 - BBDD</h2>
+<p>Consulta:</p>
+<pre><code>SELECT
+    o.order_id,
+    o.order_date,
+    c.customer_name,
+    o.total_amount
+FROM orders o
+JOIN customers c ON o.customer_id = c.customer_id
+WHERE c.country = &#x27;Mexico&#x27;;</code></pre>
+<p>Estrategias de optimizacion:</p>
+<ol>
+<li>Crear indices adecuados</li>
+</ol>
+<p>Crear un indice sobre `customers(country, customer_id)` permite filtrar rapidamente los clientes de Mexico y luego unirlos con `orders`. Tambien se debe tener indice en `orders(customer_id)`, porque es la columna usada en el `JOIN`.</p>
+<p>Ejemplo:</p>
+<pre><code>CREATE INDEX idx_customers_country_id ON customers(country, customer_id);
+CREATE INDEX idx_orders_customer_id ON orders(customer_id);</code></pre>
+<p>Si la consulta siempre devuelve las mismas columnas, podria evaluarse un indice compuesto o covering index, dependiendo del motor de base de datos.</p>
+<ol>
+<li>Revisar el plan de ejecucion</li>
+</ol>
+<p>Usaria `EXPLAIN PLAN` o la herramienta equivalente del motor para validar si la consulta esta haciendo full table scan, hash join, nested loop costoso o si esta usando indices. Con base en el plan se ajustan indices, estadisticas y estrategia de join.</p>
+<ol>
+<li>Actualizar estadisticas</li>
+</ol>
+<p>En tablas grandes, estadisticas desactualizadas pueden llevar al optimizador a escoger un mal plan. Se deben actualizar estadisticas de `orders` y `customers`, especialmente despues de cargas masivas.</p>
+<ol>
+<li>Particionamiento</li>
+</ol>
+<p>Si `orders` tiene 10 millones de registros y la consulta suele filtrar por fechas en escenarios reales, particionaria `orders` por `order_date`. Si el filtro por pais es muy frecuente y estable, tambien podria evaluarse particionamiento o materializacion por pais, aunque normalmente se empezaria por indices y plan de ejecucion.</p>
+<ol>
+<li>Vista materializada o tabla agregada</li>
+</ol>
+<p>Si la consulta es muy frecuente y el dato no necesita estar en tiempo real, crearia una vista materializada con pedidos de clientes por pais. Esto reduce el costo del join repetitivo, a cambio de administrar refrescos.</p>
+<ol>
+<li>Evitar traer columnas innecesarias y paginar</li>
+</ol>
+<p>Para pantallas o reportes, agregaria paginacion y filtros adicionales como rango de fechas. Aunque la consulta actual no usa `SELECT *`, sigue siendo importante limitar resultados cuando el volumen de pedidos de Mexico sea alto.</p>
+<h2>Modulo 4 - Git y GitHub</h2>
+<p>Usaria `git cherry-pick`, porque necesito traer un commit especifico desde `main` hacia `feature/new-login` sin incorporar el resto de cambios de `main`.</p>
+<p>Pasos:</p>
+<pre><code>git checkout feature/new-login
+git fetch origin
+git log origin/main --oneline
+git cherry-pick &lt;sha-del-commit-de-seguridad&gt;</code></pre>
+<p>Si hay conflictos:</p>
+<pre><code>git status
+# resolver conflictos
+git add .
+git cherry-pick --continue</code></pre>
+<p>Justificacion:</p>
+<p>`cherry-pick` aplica en mi rama el cambio puntual identificado por su hash. Es mejor que hacer `merge main` o `rebase main` en este caso, porque esas estrategias traerian mas commits de `main`, y el requerimiento es incorporar solo el fix critico de seguridad.</p>
+<p>Despues ejecutaria pruebas automatizadas y abriria/pusharia la rama actualizada:</p>
+<pre><code>git push origin feature/new-login</code></pre>
+<h2>Modulo 5 - Liderazgo Tecnico y Gestion</h2>
+<h3>1. Cinco prioridades en las primeras 2 semanas</h3>
+<ol>
+<li>Estabilizar produccion e incidentes criticos</li>
+</ol>
+<p>Revisaria los 10 incidentes del ultimo mes, clasificaria causas raiz, impacto y recurrencia. Priorizaria los defectos que afectan disponibilidad, seguridad, datos o procesos criticos del negocio.</p>
+<ol>
+<li>Definir un plan de deuda tecnica enfocado</li>
+</ol>
+<p>No intentaria resolver el 40% de deuda de una vez. Identificaria la deuda que mas contribuye a incidentes, lentitud de entrega o riesgo operativo. La convertiria en backlog tecnico priorizado.</p>
+<ol>
+<li>Proteger la entrega de 3 semanas con alcance realista</li>
+</ol>
+<p>Negociaria con negocio un MVP claro, criterios de aceptacion y riesgos. Separaria lo indispensable de lo deseable para entregar valor sin comprometer estabilidad.</p>
+<ol>
+<li>Establecer estandares minimos de ingenieria</li>
+</ol>
+<p>Definiria reglas obligatorias de code review, pruebas, ramas, calidad estatica, manejo de errores, logging y despliegue.</p>
+<ol>
+<li>Acompanamiento tecnico a juniors</li>
+</ol>
+<p>Asignaria mentores, pairing en tareas acotadas y plan de aprendizaje enfocado en las brechas mas urgentes. Evitaria asignarles tareas criticas sin soporte.</p>
+<h3>2. Organizacion del equipo</h3>
+<p>Dividiria el equipo en frentes de trabajo:</p>
+<ul>
+<li>Frente de estabilidad: 2 o 3 desarrolladores senior/mid enfocados en incidentes, bugs criticos y deuda que impacta produccion.</li>
+<li>Frente de funcionalidad: 3 o 4 desarrolladores enfocados en el MVP comprometido con negocio.</li>
+<li>Frente de calidad y habilitacion: rotativo, responsable de estandares, automatizacion, revisiones y soporte a juniors.</li>
+</ul>
+<p>Tambien aplicaria:</p>
+<ul>
+<li>Code review obligatorio con al menos un aprobador.</li>
+<li>Pair programming para tareas complejas o para formar juniors.</li>
+<li>Refinamiento tecnico antes de implementar.</li>
+<li>Daily corta enfocada en bloqueos.</li>
+<li>Limite de trabajo en progreso para evitar muchas tareas abiertas.</li>
+<li>Definition of Done comun para todo el equipo.</li>
+</ul>
+<h3>3. Metricas para evaluar desempeno</h3>
+<p>Metricas tecnicas:</p>
+<ul>
+<li>Numero de incidentes por semana/mes.</li>
+<li>MTTR: tiempo medio de recuperacion.</li>
+<li>Tasa de errores en produccion.</li>
+<li>Cobertura de pruebas en servicios criticos.</li>
+<li>Defectos escapados a produccion.</li>
+<li>Tiempo de ciclo desde inicio de desarrollo hasta despliegue.</li>
+<li>Lead time de cambios.</li>
+<li>Frecuencia de despliegue.</li>
+<li>Porcentaje de PRs con review.</li>
+<li>Tiempo promedio de revision de PR.</li>
+</ul>
+<p>Metricas de calidad:</p>
+<ul>
+<li>Deuda tecnica priorizada vs resuelta.</li>
+<li>Complejidad ciclomativa en componentes criticos.</li>
+<li>Vulnerabilidades abiertas por severidad.</li>
+<li>Cumplimiento de Definition of Done.</li>
+</ul>
+<p>Metricas de producto/equipo:</p>
+<ul>
+<li>Cumplimiento de compromisos del sprint.</li>
+<li>Bloqueos recurrentes.</li>
+<li>Capacidad real del equipo.</li>
+<li>Satisfaccion del negocio con entregas.</li>
+</ul>
+<h3>4. Practicas tecnicas obligatorias</h3>
+<ul>
+<li>Pull requests obligatorios.</li>
+<li>Code review con checklist.</li>
+<li>Pruebas unitarias para reglas de negocio.</li>
+<li>Pruebas de integracion para endpoints e integraciones criticas.</li>
+<li>Analisis estatico de codigo.</li>
+<li>Pipeline CI con build, tests y validaciones.</li>
+<li>Manejo estandar de errores y excepciones.</li>
+<li>Logs estructurados con correlationId.</li>
+<li>Documentacion minima de APIs con OpenAPI.</li>
+<li>Definition of Done.</li>
+<li>Convenciones de ramas y commits.</li>
+<li>Retrospectivas tecnicas sobre incidentes importantes.</li>
+</ul>
+<h3>5. Gestion de presion del negocio</h3>
+<p>Primero haria visible el riesgo con datos: incidentes recientes, deuda en servicios clave, capacidad real y consecuencias de entregar sin calidad. Luego propondria alternativas:</p>
+<ul>
+<li>Definir un MVP entregable en 3 semanas.</li>
+<li>Separar alcance critico de funcionalidades secundarias.</li>
+<li>Reservar capacidad fija para estabilidad y deuda tecnica.</li>
+<li>Acordar criterios de aceptacion y no negociables de calidad.</li>
+<li>Entregar incrementalmente con demos frecuentes.</li>
+<li>Comunicar avances, riesgos y bloqueos de forma transparente.</li>
+</ul>
+<p>No presentaria calidad y velocidad como opuestos. La posicion seria: podemos entregar rapido si reducimos alcance, automatizamos validaciones y protegemos los componentes criticos. Lo que no es viable es aumentar alcance, ignorar incidentes y mantener la misma fecha sin incrementar el riesgo operativo.</p>
+</body>
+</html>
