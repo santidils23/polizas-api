@@ -6,7 +6,7 @@
 
 ## Link de GitHub - Modulo 2
 
-PENDIENTE_REEMPLAZAR_CON_LINK_DE_GITHUB
+https://github.com/santidils23/polizas-api
 
 Nota: el correo solicita que la prueba practica sea enviada mediante link de GitHub, no por Drive ni carpetas con codigo. El proyecto local generado se encuentra en `polizas-api` y debe subirse a GitHub antes del envio final.
 
