@@ -1,0 +1,180 @@
+{
+  "info": {
+    "name": "Polizas API - Prueba Tecnica",
+    "description": "Coleccion para probar la API de gestion de polizas. Requiere x-api-key: 123456.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "apikey",
+    "apikey": [
+      {
+        "key": "key",
+        "value": "x-api-key",
+        "type": "string"
+      },
+      {
+        "key": "value",
+        "value": "{{apiKey}}",
+        "type": "string"
+      },
+      {
+        "key": "in",
+        "value": "header",
+        "type": "string"
+      }
+    ]
+  },
+  "item": [
+    {
+      "name": "Health / Listar todas las polizas",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/polizas",
+          "host": ["{{baseUrl}}"],
+          "path": ["polizas"]
+        }
+      }
+    },
+    {
+      "name": "Listar polizas por tipo y estado",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/polizas?tipo=COLECTIVA&estado=ACTIVA",
+          "host": ["{{baseUrl}}"],
+          "path": ["polizas"],
+          "query": [
+            { "key": "tipo", "value": "COLECTIVA" },
+            { "key": "estado", "value": "ACTIVA" }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Listar riesgos de poliza",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/polizas/{{polizaColectivaId}}/riesgos",
+          "host": ["{{baseUrl}}"],
+          "path": ["polizas", "{{polizaColectivaId}}", "riesgos"]
+        }
+      }
+    },
+    {
+      "name": "Renovar poliza",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"ipc\": 9.28\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/polizas/{{polizaIndividualId}}/renovar",
+          "host": ["{{baseUrl}}"],
+          "path": ["polizas", "{{polizaIndividualId}}", "renovar"]
+        }
+      }
+    },
+    {
+      "name": "Cancelar poliza",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/polizas/{{polizaColectivaId}}/cancelar",
+          "host": ["{{baseUrl}}"],
+          "path": ["polizas", "{{polizaColectivaId}}", "cancelar"]
+        }
+      }
+    },
+    {
+      "name": "Agregar riesgo a poliza colectiva",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"direccionInmueble\": \"Calle 50 #20-10\",\n  \"arrendatario\": \"Sofia Mora\",\n  \"arrendador\": \"Andres Gil\",\n  \"canonMensual\": 1300000\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/polizas/{{polizaColectivaId}}/riesgos",
+          "host": ["{{baseUrl}}"],
+          "path": ["polizas", "{{polizaColectivaId}}", "riesgos"]
+        }
+      }
+    },
+    {
+      "name": "Agregar riesgo a individual - debe fallar",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"direccionInmueble\": \"Calle 1 #2-3\",\n  \"arrendatario\": \"Juan Perez\",\n  \"arrendador\": \"Pedro Gomez\",\n  \"canonMensual\": 1000000\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/polizas/{{polizaIndividualId}}/riesgos",
+          "host": ["{{baseUrl}}"],
+          "path": ["polizas", "{{polizaIndividualId}}", "riesgos"]
+        }
+      }
+    },
+    {
+      "name": "Cancelar riesgo",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/riesgos/{{riesgoId}}/cancelar",
+          "host": ["{{baseUrl}}"],
+          "path": ["riesgos", "{{riesgoId}}", "cancelar"]
+        }
+      }
+    },
+    {
+      "name": "CORE mock evento",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"evento\": \"ACTUALIZACION\",\n  \"polizaId\": 555\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/core-mock/evento",
+          "host": ["{{baseUrl}}"],
+          "path": ["core-mock", "evento"]
+        }
+      }
+    },
+    {
+      "name": "Sin API key - debe responder 401",
+      "auth": {
+        "type": "noauth"
+      },
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/polizas",
+          "host": ["{{baseUrl}}"],
+          "path": ["polizas"]
+        }
+      }
+    }
+  ]
+}

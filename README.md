@@ -130,3 +130,29 @@ src/main/java/com/prueba/polizas
   repository
   service
 ```
+
+## Postman
+
+Se incluye una coleccion de Postman para probar los endpoints principales:
+
+```text
+postman/Polizas_API_Prueba_Tecnica.postman_collection.json
+postman/Polizas_API_Local.postman_environment.json
+```
+
+Pasos:
+
+1. Importar ambos archivos en Postman.
+2. Seleccionar el environment `Polizas API Local`.
+3. Ejecutar la aplicacion con `mvn spring-boot:run`.
+4. Probar los requests de la coleccion.
+
+Variables incluidas:
+
+```text
+baseUrl=http://localhost:8080
+apiKey=123456
+polizaIndividualId=1
+polizaColectivaId=2
+riesgoId=1
+```
